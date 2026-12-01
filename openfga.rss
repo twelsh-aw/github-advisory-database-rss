@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://twelsh-aw.github.io/github-advisory-database-rss/openfga.rss</id>
     <title>Security Advisories for github.com/openfga/openfga</title>
-    <updated>2026-11-30T23:46:08.793Z</updated>
+    <updated>2026-12-01T12:37:02.947Z</updated>
     <generator>github-advisory-database-rss</generator>
     <link rel="alternate" href="https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago+affects%3Agithub.com/openfga/openfga"/>
     <subtitle>Security Advisories for github.com/openfga/openfga on GitHub</subtitle>
@@ -11,6 +11,44 @@
     <category term="HIGH"/>
     <category term="MODERATE"/>
     <category term="LOW"/>
+    <entry>
+        <title type="html"><![CDATA[[github.com/openfga/openfga] OpenFGA: Request timeouts can cause OpenFGA to grant unauthorized access]]></title>
+        <id>https://github.com/advisories/GHSA-637h-v79h-mvqf</id>
+        <link href="https://github.com/advisories/GHSA-637h-v79h-mvqf"/>
+        <updated>2026-12-01T02:54:10.000Z</updated>
+        <content type="html"><![CDATA[<p>In OpenFGA, the Check or BatchCheck APIs, as well as ListObjects or StreamedListObjects with <code>--listObjects-pipeline-enabled=false</code>, could return incorrect results.</p>
+<h3 id="preconditions">Preconditions</h3>
+<p>This applies if all of the following are true:</p>
+<ol>
+<li>An application uses Check, BatchCheck, or ListObjects/StreamedListObjects with <code>--listObjects-pipeline-enabled=false</code> to enforce access, and</li>
+<li>The authorization model contains a relation that (directly or through other relations) uses <code>and</code>, <code>or</code> or <code>but not</code>, and</li>
+<li>One of the following occurs:<ul>
+<li>A request reaches its server-side deadline (<code>--request-timeout</code>, or <code>--listObjects-deadline</code> for ListObjects) before evaluation finishes. That request could return an incorrect result.</li>
+<li>Check query caching is enabled (<code>--check-query-cache-enabled</code>) and a Check is cancelled before it finishes due to a client cancellation, a deadline, or OpenFGA cancelling a branch once another branch has settled the result. The check could cache an incorrect result that later requests reuse.</li>
+</ul>
+</li>
+</ol>
+<h3 id="fix">Fix</h3>
+<p>Upgrade to OpenFGA v1.23.0 or greater.</p>
+<h3 id="acknowledgements">Acknowledgements</h3>
+<p>OpenFGA would like to thank @andrewloux for the discovery, responsible disclosure, and remediation.</p>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://github.com/openfga/openfga/security/advisories/GHSA-637h-v79h-mvqf">https://github.com/openfga/openfga/security/advisories/GHSA-637h-v79h-mvqf</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-137181">https://nvd.nist.gov/vuln/detail/CVE-2026-137181</a></li>
+<li><a href="https://github.com/openfga/openfga/commit/9b420733fc2ef7607e3287405ebaad144c90775e">https://github.com/openfga/openfga/commit/9b420733fc2ef7607e3287405ebaad144c90775e</a></li>
+<li><a href="https://github.com/openfga/openfga/releases/tag/v1.23.0">https://github.com/openfga/openfga/releases/tag/v1.23.0</a></li>
+<li><a href="https://github.com/advisories/GHSA-637h-v79h-mvqf">https://github.com/advisories/GHSA-637h-v79h-mvqf</a></li>
+</ul>
+]]></content>
+        <author>
+            <name>GitHub</name>
+            <email>GitHub@noreply.github.com</email>
+            <uri>https://github.com/advisories/GHSA-637h-v79h-mvqf</uri>
+        </author>
+        <category label="severity" term="HIGH"/>
+        <published>2026-12-01T02:54:09.000Z</published>
+    </entry>
     <entry>
         <title type="html"><![CDATA[[github.com/openfga/openfga] OpenFGA: ListUsers returns a deliberately-excluded user when a `but not` exclusion under a type-bound wildcard is intersected (`and`) with another relation that also grants that user]]></title>
         <id>https://github.com/advisories/GHSA-g3pg-frfm-pr2m</id>
@@ -638,47 +676,5 @@ Upgrade to v1.8.5. This upgrade is backwards compatible.</p>
         </author>
         <category label="severity" term="HIGH"/>
         <published>2023-10-18T18:25:58.000Z</published>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[[github.com/openfga/openfga] OpenFGA Vulnerable to DoS from circular relationship definitions]]></title>
-        <id>https://github.com/advisories/GHSA-2hm9-h873-pgqh</id>
-        <link href="https://github.com/advisories/GHSA-2hm9-h873-pgqh"/>
-        <updated>2023-11-10T05:05:26.000Z</updated>
-        <content type="html"><![CDATA[<h2 id="overview">Overview</h2>
-<p>OpenFGA is vulnerable to a DoS attack when certain Check calls are executed against authorization models that contain circular relationship definitions. When the call is made, it's possible for the server to exhaust resources and die.</p>
-<h2 id="am-i-affected">Am I Affected?</h2>
-<p>Yes, if your store contains an authorization model that allows circular relationships. For example, with this model:</p>
-<pre><code>model
-  schema 1.1
-
-type user
-
-type group
-  relations
-    define memberA: [user] or memberB or memberC or memberD or memberE
-    define memberB: [user] or memberA or memberC or memberD or memberE
-    define memberC: [user] or memberA or memberB or memberD or memberE
-    define memberD: [user] or memberA or memberB or memberC or memberE
-    define memberE: [user] or memberA or memberB or memberC or memberD
-</code></pre>
-<p>This Check: <code>(user:anne, memberA, group:X)</code> can exhaust memory in the server.</p>
-<h2 id="fix">Fix</h2>
-<p>Upgrade to v1.3.2 and update any offending models.</p>
-<p>  <strong>[BREAKING]</strong> If your model contained cycles or a relation definition that has the relation itself in its evaluation path, then Checks and queries that require evaluation will no longer be evaluated on v1.3.2+ and will return errors instead. You will need to update your models to remove the cycles.</p>
-<h3 id="references">References</h3>
-<ul>
-<li><a href="https://github.com/openfga/openfga/security/advisories/GHSA-2hm9-h873-pgqh">https://github.com/openfga/openfga/security/advisories/GHSA-2hm9-h873-pgqh</a></li>
-<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2023-43645">https://nvd.nist.gov/vuln/detail/CVE-2023-43645</a></li>
-<li><a href="https://github.com/openfga/openfga/commit/725296025fd81227c89525808652c6acd4a605f6">https://github.com/openfga/openfga/commit/725296025fd81227c89525808652c6acd4a605f6</a></li>
-<li><a href="https://github.com/advisories/GHSA-2hm9-h873-pgqh">https://github.com/advisories/GHSA-2hm9-h873-pgqh</a></li>
-</ul>
-]]></content>
-        <author>
-            <name>GitHub</name>
-            <email>GitHub@noreply.github.com</email>
-            <uri>https://github.com/advisories/GHSA-2hm9-h873-pgqh</uri>
-        </author>
-        <category label="severity" term="MODERATE"/>
-        <published>2023-09-28T21:27:04.000Z</published>
     </entry>
 </feed>

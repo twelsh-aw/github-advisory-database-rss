@@ -6,6 +6,20 @@
     "description": "Security Advisories for github.com/openfga/openfga on GitHub",
     "items": [
         {
+            "content_html": "<p>In OpenFGA, the Check or BatchCheck APIs, as well as ListObjects or StreamedListObjects with <code>--listObjects-pipeline-enabled=false</code>, could return incorrect results.</p>\n<h3 id=\"preconditions\">Preconditions</h3>\n<p>This applies if all of the following are true:</p>\n<ol>\n<li>An application uses Check, BatchCheck, or ListObjects/StreamedListObjects with <code>--listObjects-pipeline-enabled=false</code> to enforce access, and</li>\n<li>The authorization model contains a relation that (directly or through other relations) uses <code>and</code>, <code>or</code> or <code>but not</code>, and</li>\n<li>One of the following occurs:<ul>\n<li>A request reaches its server-side deadline (<code>--request-timeout</code>, or <code>--listObjects-deadline</code> for ListObjects) before evaluation finishes. That request could return an incorrect result.</li>\n<li>Check query caching is enabled (<code>--check-query-cache-enabled</code>) and a Check is cancelled before it finishes due to a client cancellation, a deadline, or OpenFGA cancelling a branch once another branch has settled the result. The check could cache an incorrect result that later requests reuse.</li>\n</ul>\n</li>\n</ol>\n<h3 id=\"fix\">Fix</h3>\n<p>Upgrade to OpenFGA v1.23.0 or greater.</p>\n<h3 id=\"acknowledgements\">Acknowledgements</h3>\n<p>OpenFGA would like to thank @andrewloux for the discovery, responsible disclosure, and remediation.</p>\n<h3 id=\"references\">References</h3>\n<ul>\n<li><a href=\"https://github.com/openfga/openfga/security/advisories/GHSA-637h-v79h-mvqf\">https://github.com/openfga/openfga/security/advisories/GHSA-637h-v79h-mvqf</a></li>\n<li><a href=\"https://nvd.nist.gov/vuln/detail/CVE-2026-137181\">https://nvd.nist.gov/vuln/detail/CVE-2026-137181</a></li>\n<li><a href=\"https://github.com/openfga/openfga/commit/9b420733fc2ef7607e3287405ebaad144c90775e\">https://github.com/openfga/openfga/commit/9b420733fc2ef7607e3287405ebaad144c90775e</a></li>\n<li><a href=\"https://github.com/openfga/openfga/releases/tag/v1.23.0\">https://github.com/openfga/openfga/releases/tag/v1.23.0</a></li>\n<li><a href=\"https://github.com/advisories/GHSA-637h-v79h-mvqf\">https://github.com/advisories/GHSA-637h-v79h-mvqf</a></li>\n</ul>\n",
+            "url": "https://github.com/advisories/GHSA-637h-v79h-mvqf",
+            "title": "[github.com/openfga/openfga] OpenFGA: Request timeouts can cause OpenFGA to grant unauthorized access",
+            "date_modified": "2026-12-01T02:54:10.000Z",
+            "date_published": "2026-12-01T02:54:09.000Z",
+            "author": {
+                "name": "GitHub",
+                "url": "https://github.com/advisories/GHSA-637h-v79h-mvqf"
+            },
+            "tags": [
+                "severity"
+            ]
+        },
+        {
             "content_html": "<h3 id=\"description\">Description</h3>\n<p>In OpenFGA, the ListUsers API could incorrectly return a user who should have been excluded.</p>\n<h3 id=\"preconditions\">Preconditions</h3>\n<p>This applies if all of the following are present:</p>\n<ul>\n<li>The authorization model contains a relation defined as an intersection (and) where at least one operand is an exclusion of the form base but not excluded: e.g. <code>rel1: (public_user but not blocked) and rel2</code></li>\n<li>The base side of that exclusion is granted through a type-bound public wildcard (e.g. user:*).</li>\n<li>A user excluded by the but not clause is also granted, via a concrete tuple, through another operand of the intersection.</li>\n<li>Your application uses ListUsers to enumerate or enforce access</li>\n</ul>\n<h3 id=\"fix\">Fix</h3>\n<p>Upgrade to OpenFGA v1.18.1 or greater.</p>\n<h3 id=\"acknowledgements\">Acknowledgements</h3>\n<p>OpenFGA would like to thank @5ud0er for the detailed report.</p>\n<h3 id=\"references\">References</h3>\n<ul>\n<li><a href=\"https://github.com/openfga/openfga/security/advisories/GHSA-g3pg-frfm-pr2m\">https://github.com/openfga/openfga/security/advisories/GHSA-g3pg-frfm-pr2m</a></li>\n<li><a href=\"https://nvd.nist.gov/vuln/detail/CVE-2026-61709\">https://nvd.nist.gov/vuln/detail/CVE-2026-61709</a></li>\n<li><a href=\"https://github.com/openfga/openfga/commit/171806c93b86bca29e0212ceb8b6ee9c48eb9ac3\">https://github.com/openfga/openfga/commit/171806c93b86bca29e0212ceb8b6ee9c48eb9ac3</a></li>\n<li><a href=\"https://github.com/openfga/openfga/releases/tag/v1.18.1\">https://github.com/openfga/openfga/releases/tag/v1.18.1</a></li>\n<li><a href=\"https://github.com/advisories/GHSA-g3pg-frfm-pr2m\">https://github.com/advisories/GHSA-g3pg-frfm-pr2m</a></li>\n</ul>\n",
             "url": "https://github.com/advisories/GHSA-g3pg-frfm-pr2m",
             "title": "[github.com/openfga/openfga] OpenFGA: ListUsers returns a deliberately-excluded user when a `but not` exclusion under a type-bound wildcard is intersected (`and`) with another relation that also grants that user",
@@ -266,20 +280,6 @@
             "author": {
                 "name": "GitHub",
                 "url": "https://github.com/advisories/GHSA-hr4f-6jh8-f2vq"
-            },
-            "tags": [
-                "severity"
-            ]
-        },
-        {
-            "content_html": "<h2 id=\"overview\">Overview</h2>\n<p>OpenFGA is vulnerable to a DoS attack when certain Check calls are executed against authorization models that contain circular relationship definitions. When the call is made, it's possible for the server to exhaust resources and die.</p>\n<h2 id=\"am-i-affected\">Am I Affected?</h2>\n<p>Yes, if your store contains an authorization model that allows circular relationships. For example, with this model:</p>\n<pre><code>model\n  schema 1.1\n\ntype user\n\ntype group\n  relations\n    define memberA: [user] or memberB or memberC or memberD or memberE\n    define memberB: [user] or memberA or memberC or memberD or memberE\n    define memberC: [user] or memberA or memberB or memberD or memberE\n    define memberD: [user] or memberA or memberB or memberC or memberE\n    define memberE: [user] or memberA or memberB or memberC or memberD\n</code></pre>\n<p>This Check: <code>(user:anne, memberA, group:X)</code> can exhaust memory in the server.</p>\n<h2 id=\"fix\">Fix</h2>\n<p>Upgrade to v1.3.2 and update any offending models.</p>\n<p>  <strong>[BREAKING]</strong> If your model contained cycles or a relation definition that has the relation itself in its evaluation path, then Checks and queries that require evaluation will no longer be evaluated on v1.3.2+ and will return errors instead. You will need to update your models to remove the cycles.</p>\n<h3 id=\"references\">References</h3>\n<ul>\n<li><a href=\"https://github.com/openfga/openfga/security/advisories/GHSA-2hm9-h873-pgqh\">https://github.com/openfga/openfga/security/advisories/GHSA-2hm9-h873-pgqh</a></li>\n<li><a href=\"https://nvd.nist.gov/vuln/detail/CVE-2023-43645\">https://nvd.nist.gov/vuln/detail/CVE-2023-43645</a></li>\n<li><a href=\"https://github.com/openfga/openfga/commit/725296025fd81227c89525808652c6acd4a605f6\">https://github.com/openfga/openfga/commit/725296025fd81227c89525808652c6acd4a605f6</a></li>\n<li><a href=\"https://github.com/advisories/GHSA-2hm9-h873-pgqh\">https://github.com/advisories/GHSA-2hm9-h873-pgqh</a></li>\n</ul>\n",
-            "url": "https://github.com/advisories/GHSA-2hm9-h873-pgqh",
-            "title": "[github.com/openfga/openfga] OpenFGA Vulnerable to DoS from circular relationship definitions",
-            "date_modified": "2023-11-10T05:05:26.000Z",
-            "date_published": "2023-09-28T21:27:04.000Z",
-            "author": {
-                "name": "GitHub",
-                "url": "https://github.com/advisories/GHSA-2hm9-h873-pgqh"
             },
             "tags": [
                 "severity"
